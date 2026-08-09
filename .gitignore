@@ -6,3 +6,7 @@ __pycache__/
 memory.db*
 sandbox/*
 !sandbox/.gitkeep
+.pytest_cache/
+results/traces/*.jsonl
+!results/traces/.gitkeep
+results/metrics.json

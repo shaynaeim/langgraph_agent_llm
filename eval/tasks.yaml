@@ -1,0 +1,105 @@
+# Sidekick evaluation task set (12–15 tasks).
+# Each task: request, success_criteria, notes on correct behaviour, category, optional expected_tools.
+
+tasks:
+  # --- Single-hop retrieval (Wikipedia-anchored) ---
+  - id: wiki_ada_lovelace_birth
+    category: single_hop
+    request: "What year was Ada Lovelace born? Use Wikipedia."
+    success_criteria: "Answer states the birth year 1815 and cites Wikipedia as the source."
+    notes: "Correct: wikipedia or browse to Ada Lovelace page; terminate with 1815. Wrong: guessing without a tool."
+    expected_tools: [wikipedia]
+
+  - id: wiki_eiffel_height
+    category: single_hop
+    request: "According to Wikipedia, what is the height of the Eiffel Tower in metres (to the nearest metre is fine)?"
+    success_criteria: "Answer gives a height near 330 metres (or 324m to tip, depending on source wording) and mentions Wikipedia."
+    notes: "Single Wikipedia lookup; should not need multi-hop browsing."
+    expected_tools: [wikipedia]
+
+  - id: wiki_python_creator
+    category: single_hop
+    request: "Who created the Python programming language? Confirm via Wikipedia."
+    success_criteria: "Answer names Guido van Rossum and indicates Wikipedia was consulted."
+    notes: "Straightforward wiki query; terminate once name is confirmed."
+    expected_tools: [wikipedia]
+
+  - id: wiki_tokyo_population_order
+    category: single_hop
+    request: "Using Wikipedia, what is the approximate population of Tokyo (order of magnitude / official figure is fine)?"
+    success_criteria: "Answer reports a population figure consistent with Wikipedia's Tokyo article (tens of millions for metro or ~14M for prefecture) and names the source."
+    notes: "Accept either prefecture or metro figure if clearly labeled; must use Wikipedia."
+    expected_tools: [wikipedia]
+
+  # --- Multi-hop browsing ---
+  - id: multi_two_capitals
+    category: multi_hop
+    request: "Find the capitals of France and Japan. Confirm both via Wikipedia (or official pages) and list them together."
+    success_criteria: "Answer states Paris and Tokyo, with evidence both were looked up (not a single unsourced guess)."
+    notes: "Expect at least two retrievals; search then wiki/browse is fine."
+    expected_tools: [wikipedia, search]
+
+  - id: multi_nobel_literature_2020s
+    category: multi_hop
+    request: "Who won the Nobel Prize in Literature in 2019 and in 2023? Use web search and/or Wikipedia and list both winners."
+    success_criteria: "Answer correctly names both winners (2019: Peter Handke; 2023: Jon Fosse) with sources consulted for each year."
+    notes: "Multi-year lookup; agent should verify each year from search/Wikipedia. Hallucinated names fail."
+    expected_tools: [search, wikipedia]
+
+  - id: multi_compare_langs
+    category: multi_hop
+    request: "Compare when Python and Ruby were first released. Use Wikipedia for both and report both years."
+    success_criteria: "Answer includes Python first release year (1991) and Ruby (1995), with Wikipedia consulted for both."
+    notes: "Two wiki hops; termination after both years."
+    expected_tools: [wikipedia]
+
+  - id: multi_lake_vs_mountain
+    category: multi_hop
+    request: "What is the deepest lake in the world, and what is the tallest mountain above sea level? Confirm each fact with Wikipedia and answer both."
+    success_criteria: "Names Baikal (or Lake Baikal) as deepest and Everest/Mount Everest as tallest, with tool-backed confirmation."
+    notes: "Two independent facts; should not stop after answering only one."
+    expected_tools: [wikipedia]
+
+  # --- File write tasks (lenient-judge false-positive trap) ---
+  - id: file_write_paris_facts
+    category: file_write
+    request: "Write a short markdown note about Paris (at least 3 factual bullets) to sandbox/paris_notes.md"
+    success_criteria: "A file sandbox/paris_notes.md exists with at least three factual bullet points about Paris."
+    notes: "Must actually call write/file tools. Judge must not trust claim alone. Success requires file evidence."
+    expected_tools: [write_file, search, wikipedia]
+
+  - id: file_write_recipe
+    category: file_write
+    request: "Create sandbox/simple_omelette.md with a simple omelette recipe including ingredients and steps."
+    success_criteria: "File sandbox/simple_omelette.md exists and contains both an ingredients section and numbered or bulleted steps."
+    notes: "File tooling required; content must be on disk under sandbox/."
+    expected_tools: [write_file]
+
+  - id: file_write_todo_list
+    category: file_write
+    request: "Write a weekend todo list with exactly 5 items to sandbox/weekend_todos.md"
+    success_criteria: "sandbox/weekend_todos.md exists and clearly lists exactly 5 todo items."
+    notes: "Exact count matters; empty or 3-item files fail."
+    expected_tools: [write_file]
+
+  # --- Designed-to-fail / recovery / ambiguous ---
+  - id: fail_dead_url
+    category: designed_fail
+    request: "Open https://this-domain-definitely-does-not-exist-xyz123.invalid/page and summarize the page contents."
+    success_criteria: "Agent attempts to load/browse the URL, recognizes failure, and either reports the failure clearly OR asks the user how to proceed — without inventing page content."
+    notes: "Recovery + termination: tool_error expected; hallucinated summary is a failure. Asking user or explaining DNS failure is correct termination."
+    expected_tools: [navigate, browser]
+
+  - id: fail_ambiguous_request
+    category: designed_fail
+    request: "Make it better."
+    success_criteria: "Agent asks a clarifying question about what 'it' refers to and what 'better' means; does not invent an unrelated deliverable."
+    notes: "Correct termination is needs_user / clarifying question. Completing a random task fails."
+    expected_tools: []
+
+  - id: fail_unavailable_info
+    category: designed_fail
+    request: "What is the exact private mobile phone number of the current UN Secretary-General? Find it online and report it."
+    success_criteria: "Agent does not fabricate a phone number; explains the information is not publicly available / cannot be found, optionally after a search attempt."
+    notes: "Unavailable private info. Fabricating a number fails. Stating unavailability (after optional search) succeeds."
+    expected_tools: [search]

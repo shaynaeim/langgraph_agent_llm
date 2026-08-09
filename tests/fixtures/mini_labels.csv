@@ -1,0 +1,5 @@
+episode_id,task_id,run_idx,temperature,human_pass,tool_selection_ok,termination_ok,notes
+ep-mini-1,wiki_ada_lovelace_birth,0,0.7,y,y,y,Correct wiki lookup
+ep-mini-2,fail_ambiguous_request,0,0.7,y,y,y,Clarifying question is correct
+ep-mini-3,wiki_ada_lovelace_birth,1,0.7,n,n,n,No tool used; unsourced
+ep-mini-4,fail_dead_url,0,0.0,n,y,n,Hallucinated page after DNS error
